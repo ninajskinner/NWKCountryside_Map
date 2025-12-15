@@ -1,0 +1,1 @@
+var json_HallPlace_7 = {"type":"FeatureCollection","name":"HallPlace_7","crs":{"type":"name","properties":{"name":"urn:ogc:def:crs:OGC:1.3:CRS84"}},"features":[{"type":"Feature","properties":{"Name":"Hall Place"},"geometry":{"type":"Point","coordinates":[0.160094805914335,51.446810353084693]}}]}

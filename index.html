@@ -1,0 +1,843 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <link rel="stylesheet" href="css/leaflet.css">
+        <link rel="stylesheet" href="css/L.Control.Layers.Tree.css">
+        <link rel="stylesheet" href="css/qgis2web.css">
+        <link rel="stylesheet" href="css/fontawesome-all.min.css">
+        <link rel="stylesheet" href="css/leaflet.photon.css">
+        <style>
+        html, body, #map {
+            width: 100%;
+            height: 100%;
+            padding: 0;
+            margin: 0;
+        }
+        </style>
+        <title></title>
+    </head>
+    <body>
+        <div id="map">
+        </div>
+        <script src="js/qgis2web_expressions.js"></script>
+        <script src="js/leaflet.js"></script>
+        <script src="js/L.Control.Layers.Tree.min.js"></script>
+        <script src="js/multi-style-layer.js"></script>
+        <script src="js/leaflet-svg-shape-markers.min.js"></script>
+        <script src="js/leaflet.rotatedMarker.js"></script>
+        <script src="js/leaflet.pattern.js"></script>
+        <script src="js/leaflet-hash.js"></script>
+        <script src="js/Autolinker.min.js"></script>
+        <script src="js/rbush.min.js"></script>
+        <script src="js/labelgun.min.js"></script>
+        <script src="js/labels.js"></script>
+        <script src="js/leaflet.photon.js"></script>
+        <script src="data/7Oaks_1.js"></script>
+        <script src="data/dartford_2.js"></script>
+        <script src="data/Gravesham_3.js"></script>
+        <script src="data/Bexley_4.js"></script>
+        <script src="data/Stations_5.js"></script>
+        <script src="data/ProjectlocationsanddetailsSheet1_6.js"></script>
+        <script src="data/HallPlace_7.js"></script>
+        <script src="data/TrosleyCountryPark_8.js"></script>
+        <script>
+        var map = L.map('map', {
+            zoomControl:false, maxZoom:28, minZoom:1
+        }).fitBounds([[51.23570628615856,-0.009396664128128717],[51.521496365991624,0.7501654049176927]]);
+        var hash = new L.Hash(map);
+        map.attributionControl.setPrefix('<a href="https://github.com/tomchadwin/qgis2web" target="_blank">qgis2web</a> &middot; <a href="https://leafletjs.com" title="A JS library for interactive maps">Leaflet</a> &middot; <a href="https://qgis.org">QGIS</a>');
+        var autolinker = new Autolinker({truncate: {length: 30, location: 'smart'}});
+        // remove popup's row if "visible-with-data"
+        function removeEmptyRowsFromPopupContent(content, feature) {
+         var tempDiv = document.createElement('div');
+         tempDiv.innerHTML = content;
+         var rows = tempDiv.querySelectorAll('tr');
+         for (var i = 0; i < rows.length; i++) {
+             var td = rows[i].querySelector('td.visible-with-data');
+             var key = td ? td.id : '';
+             if (td && td.classList.contains('visible-with-data') && feature.properties[key] == null) {
+                 rows[i].parentNode.removeChild(rows[i]);
+             }
+         }
+         return tempDiv.innerHTML;
+        }
+        // modify popup if contains media
+        function addClassToPopupIfMedia(content, popup) {
+            var tempDiv = document.createElement('div');
+            tempDiv.innerHTML = content;
+            var imgTd = tempDiv.querySelector('td img');
+            if (imgTd) {
+                var src = imgTd.getAttribute('src');
+                if (/\.(jpg|jpeg|png|gif|bmp|webp|avif)$/i.test(src)) {
+                    popup._contentNode.classList.add('media');
+                    setTimeout(function() {
+                        popup.update();
+                    }, 10);
+                } else if (/\.(mp3|wav|ogg|aac)$/i.test(src)) {
+                    var audio = document.createElement('audio');
+                    audio.controls = true;
+                    audio.src = src;
+                    imgTd.parentNode.replaceChild(audio, imgTd);
+                    popup._contentNode.classList.add('media');
+                    setTimeout(function() {
+                        popup.setContent(tempDiv.innerHTML);
+                        popup.update();
+                    }, 10);
+                } else if (/\.(mp4|webm|ogg|mov)$/i.test(src)) {
+                    var video = document.createElement('video');
+                    video.controls = true;
+                    video.src = src;
+                    video.style.width = "400px";
+                    video.style.height = "300px";
+                    video.style.maxHeight = "60vh";
+                    video.style.maxWidth = "60vw";
+                    imgTd.parentNode.replaceChild(video, imgTd);
+                    popup._contentNode.classList.add('media');
+                    // Aggiorna il popup quando il video carica i metadati
+                    video.addEventListener('loadedmetadata', function() {
+                        popup.update();
+                    });
+                    setTimeout(function() {
+                        popup.setContent(tempDiv.innerHTML);
+                        popup.update();
+                    }, 10);
+                } else {
+                    popup._contentNode.classList.remove('media');
+                }
+            } else {
+                popup._contentNode.classList.remove('media');
+            }
+        }
+        var zoomControl = L.control.zoom({
+            position: 'topleft'
+        }).addTo(map);
+        var bounds_group = new L.featureGroup([]);
+        function setBounds() {
+        }
+        map.createPane('pane_OSMStandard_0');
+        map.getPane('pane_OSMStandard_0').style.zIndex = 400;
+        var layer_OSMStandard_0 = L.tileLayer('http://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            pane: 'pane_OSMStandard_0',
+            opacity: 1.0,
+            attribution: '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors, CC-BY-SA</a>',
+            minZoom: 1,
+            maxZoom: 28,
+            minNativeZoom: 0,
+            maxNativeZoom: 19
+        });
+        layer_OSMStandard_0;
+        map.addLayer(layer_OSMStandard_0);
+        function pop_7Oaks_1(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['District'] !== null ? autolinker.link(String(feature.properties['District']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_7Oaks_1_0() {
+            return {
+                pane: 'pane_7Oaks_1',
+                opacity: 1,
+                color: 'rgba(255,127,0,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 4.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(243,166,178,0.0)',
+                interactive: false,
+            }
+        }
+        map.createPane('pane_7Oaks_1');
+        map.getPane('pane_7Oaks_1').style.zIndex = 401;
+        map.getPane('pane_7Oaks_1').style['mix-blend-mode'] = 'normal';
+        var layer_7Oaks_1 = new L.geoJson(json_7Oaks_1, {
+            attribution: '',
+            interactive: false,
+            dataVar: 'json_7Oaks_1',
+            layerName: 'layer_7Oaks_1',
+            pane: 'pane_7Oaks_1',
+            onEachFeature: pop_7Oaks_1,
+            style: style_7Oaks_1_0,
+        });
+        bounds_group.addLayer(layer_7Oaks_1);
+        map.addLayer(layer_7Oaks_1);
+        function pop_dartford_2(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['District'] !== null ? autolinker.link(String(feature.properties['District']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_dartford_2_0() {
+            return {
+                pane: 'pane_dartford_2',
+                opacity: 1,
+                color: 'rgba(65,97,200,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 4.0, 
+                fillOpacity: 0,
+                interactive: false,
+            }
+        }
+        map.createPane('pane_dartford_2');
+        map.getPane('pane_dartford_2').style.zIndex = 402;
+        map.getPane('pane_dartford_2').style['mix-blend-mode'] = 'normal';
+        var layer_dartford_2 = new L.geoJson(json_dartford_2, {
+            attribution: '',
+            interactive: false,
+            dataVar: 'json_dartford_2',
+            layerName: 'layer_dartford_2',
+            pane: 'pane_dartford_2',
+            onEachFeature: pop_dartford_2,
+            style: style_dartford_2_0,
+        });
+        bounds_group.addLayer(layer_dartford_2);
+        map.addLayer(layer_dartford_2);
+        function pop_Gravesham_3(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['District'] !== null ? autolinker.link(String(feature.properties['District']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_Gravesham_3_0() {
+            return {
+                pane: 'pane_Gravesham_3',
+                opacity: 1,
+                color: 'rgba(22,126,95,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 4.0, 
+                fillOpacity: 0,
+                interactive: false,
+            }
+        }
+        map.createPane('pane_Gravesham_3');
+        map.getPane('pane_Gravesham_3').style.zIndex = 403;
+        map.getPane('pane_Gravesham_3').style['mix-blend-mode'] = 'normal';
+        var layer_Gravesham_3 = new L.geoJson(json_Gravesham_3, {
+            attribution: '',
+            interactive: false,
+            dataVar: 'json_Gravesham_3',
+            layerName: 'layer_Gravesham_3',
+            pane: 'pane_Gravesham_3',
+            onEachFeature: pop_Gravesham_3,
+            style: style_Gravesham_3_0,
+        });
+        bounds_group.addLayer(layer_Gravesham_3);
+        map.addLayer(layer_Gravesham_3);
+        function pop_Bexley_4(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['id'] !== null ? autolinker.link(String(feature.properties['id']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Name'] !== null ? autolinker.link(String(feature.properties['Name']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_Bexley_4_0() {
+            return {
+                pane: 'pane_Bexley_4',
+                opacity: 1,
+                color: 'rgba(137,32,139,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 4.0, 
+                fillOpacity: 0,
+                interactive: false,
+            }
+        }
+        map.createPane('pane_Bexley_4');
+        map.getPane('pane_Bexley_4').style.zIndex = 404;
+        map.getPane('pane_Bexley_4').style['mix-blend-mode'] = 'normal';
+        var layer_Bexley_4 = new L.geoJson(json_Bexley_4, {
+            attribution: '',
+            interactive: false,
+            dataVar: 'json_Bexley_4',
+            layerName: 'layer_Bexley_4',
+            pane: 'pane_Bexley_4',
+            onEachFeature: pop_Bexley_4,
+            style: style_Bexley_4_0,
+        });
+        bounds_group.addLayer(layer_Bexley_4);
+        map.addLayer(layer_Bexley_4);
+        function pop_Stations_5(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Name'] !== null ? autolinker.link(String(feature.properties['Name']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Trailer?'] !== null ? autolinker.link(String(feature.properties['Trailer?']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_Stations_5_0(feature) {
+            switch(String(feature.properties['Trailer?'])) {
+                case 'N':
+                    return {
+                pane: 'pane_Stations_5',
+                shape: 'triangle',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(0,0,0,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 2.0,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(254,0,42,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Y':
+                    return {
+                pane: 'pane_Stations_5',
+                shape: 'triangle',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(0,0,0,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 2.0,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(72,227,20,1.0)',
+                interactive: true,
+            }
+                    break;
+                default:
+                    return {
+                pane: 'pane_Stations_5',
+                shape: 'triangle',
+                radius: 8.0,
+                opacity: 1,
+                color: 'rgba(61,128,53,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 2.0,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(226,215,93,1.0)',
+                interactive: true,
+            }
+                    break;
+            }
+        }
+        map.createPane('pane_Stations_5');
+        map.getPane('pane_Stations_5').style.zIndex = 405;
+        map.getPane('pane_Stations_5').style['mix-blend-mode'] = 'normal';
+        var layer_Stations_5 = new L.geoJson(json_Stations_5, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_Stations_5',
+            layerName: 'layer_Stations_5',
+            pane: 'pane_Stations_5',
+            onEachFeature: pop_Stations_5,
+            pointToLayer: function (feature, latlng) {
+                var context = {
+                    feature: feature,
+                    variables: {}
+                };
+                return L.shapeMarker(latlng, style_Stations_5_0(feature));
+            },
+        });
+        bounds_group.addLayer(layer_Stations_5);
+        map.addLayer(layer_Stations_5);
+        function pop_ProjectlocationsanddetailsSheet1_6(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Date'] !== null ? autolinker.link(String(feature.properties['Date']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Task'] !== null ? autolinker.link(String(feature.properties['Task']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Area'] !== null ? autolinker.link(String(feature.properties['Area']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Partnership Officer'] !== null ? autolinker.link(String(feature.properties['Partnership Officer']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Details'] !== null ? autolinker.link(String(feature.properties['Details']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Lat'] !== null ? autolinker.link(String(feature.properties['Lat']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Long'] !== null ? autolinker.link(String(feature.properties['Long']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Category 1'] !== null ? autolinker.link(String(feature.properties['Category 1']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Category 2'] !== null ? autolinker.link(String(feature.properties['Category 2']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Category 3'] !== null ? autolinker.link(String(feature.properties['Category 3']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_ProjectlocationsanddetailsSheet1_6_0(feature) {
+            switch(String(feature.properties['Category 1'])) {
+                case 'Community':
+                    return {
+                pane: 'pane_ProjectlocationsanddetailsSheet1_6',
+                radius: 3.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(255,47,50,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Contractor':
+                    return {
+                pane: 'pane_ProjectlocationsanddetailsSheet1_6',
+                radius: 3.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(243,55,234,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Education':
+                    return {
+                pane: 'pane_ProjectlocationsanddetailsSheet1_6',
+                radius: 3.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(50,38,221,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'External volunteers':
+                    return {
+                pane: 'pane_ProjectlocationsanddetailsSheet1_6',
+                radius: 3.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(59,203,198,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Meeting':
+                    return {
+                pane: 'pane_ProjectlocationsanddetailsSheet1_6',
+                radius: 3.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(237,231,46,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'NWKCP volunteers':
+                    return {
+                pane: 'pane_ProjectlocationsanddetailsSheet1_6',
+                radius: 6.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(15,134,11,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Survey':
+                    return {
+                pane: 'pane_ProjectlocationsanddetailsSheet1_6',
+                radius: 3.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(255,118,19,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Wellbeing':
+                    return {
+                pane: 'pane_ProjectlocationsanddetailsSheet1_6',
+                radius: 3.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(113,55,179,1.0)',
+                interactive: true,
+            }
+                    break;
+            }
+        }
+        map.createPane('pane_ProjectlocationsanddetailsSheet1_6');
+        map.getPane('pane_ProjectlocationsanddetailsSheet1_6').style.zIndex = 406;
+        map.getPane('pane_ProjectlocationsanddetailsSheet1_6').style['mix-blend-mode'] = 'normal';
+        var layer_ProjectlocationsanddetailsSheet1_6 = new L.geoJson(json_ProjectlocationsanddetailsSheet1_6, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_ProjectlocationsanddetailsSheet1_6',
+            layerName: 'layer_ProjectlocationsanddetailsSheet1_6',
+            pane: 'pane_ProjectlocationsanddetailsSheet1_6',
+            onEachFeature: pop_ProjectlocationsanddetailsSheet1_6,
+            pointToLayer: function (feature, latlng) {
+                var context = {
+                    feature: feature,
+                    variables: {}
+                };
+                return L.circleMarker(latlng, style_ProjectlocationsanddetailsSheet1_6_0(feature));
+            },
+        });
+        bounds_group.addLayer(layer_ProjectlocationsanddetailsSheet1_6);
+        map.addLayer(layer_ProjectlocationsanddetailsSheet1_6);
+        function pop_HallPlace_7(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Name'] !== null ? autolinker.link(String(feature.properties['Name']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_HallPlace_7_0() {
+            return {
+                pane: 'pane_HallPlace_7',
+                radius: 16.0,
+                opacity: 1,
+                color: 'rgba(227,26,28,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(243,17,32,1.0)',
+                interactive: true,
+            }
+        }
+        function style_HallPlace_7_1() {
+            return {
+                pane: 'pane_HallPlace_7',
+                radius: 14.4,
+                opacity: 1,
+                color: 'rgba(255,204,0,0.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(255,217,0,0.0)',
+                interactive: true,
+            }
+        }
+        map.createPane('pane_HallPlace_7');
+        map.getPane('pane_HallPlace_7').style.zIndex = 407;
+        map.getPane('pane_HallPlace_7').style['mix-blend-mode'] = 'normal';
+        var layer_HallPlace_7 = new L.geoJson.multiStyle(json_HallPlace_7, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_HallPlace_7',
+            layerName: 'layer_HallPlace_7',
+            pane: 'pane_HallPlace_7',
+            onEachFeature: pop_HallPlace_7,
+            pointToLayers: [function (feature, latlng) {
+                var context = {
+                    feature: feature,
+                    variables: {}
+                };
+                return L.shapeMarker(latlng, style_HallPlace_7_0(feature));
+            },function (feature, latlng) {
+                var context = {
+                    feature: feature,
+                    variables: {}
+                };
+                return L.shapeMarker(latlng, style_HallPlace_7_1(feature));
+            },
+        ]});
+        bounds_group.addLayer(layer_HallPlace_7);
+        map.addLayer(layer_HallPlace_7);
+        function pop_TrosleyCountryPark_8(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Name'] !== null ? autolinker.link(String(feature.properties['Name']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_TrosleyCountryPark_8_0() {
+            return {
+                pane: 'pane_TrosleyCountryPark_8',
+                radius: 16.0,
+                opacity: 1,
+                color: 'rgba(243,209,17,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(253,216,29,1.0)',
+                interactive: true,
+            }
+        }
+        function style_TrosleyCountryPark_8_1() {
+            return {
+                pane: 'pane_TrosleyCountryPark_8',
+                radius: 14.4,
+                opacity: 1,
+                color: 'rgba(255,204,0,0.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(255,217,0,0.0)',
+                interactive: true,
+            }
+        }
+        map.createPane('pane_TrosleyCountryPark_8');
+        map.getPane('pane_TrosleyCountryPark_8').style.zIndex = 408;
+        map.getPane('pane_TrosleyCountryPark_8').style['mix-blend-mode'] = 'normal';
+        var layer_TrosleyCountryPark_8 = new L.geoJson.multiStyle(json_TrosleyCountryPark_8, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_TrosleyCountryPark_8',
+            layerName: 'layer_TrosleyCountryPark_8',
+            pane: 'pane_TrosleyCountryPark_8',
+            onEachFeature: pop_TrosleyCountryPark_8,
+            pointToLayers: [function (feature, latlng) {
+                var context = {
+                    feature: feature,
+                    variables: {}
+                };
+                return L.shapeMarker(latlng, style_TrosleyCountryPark_8_0(feature));
+            },function (feature, latlng) {
+                var context = {
+                    feature: feature,
+                    variables: {}
+                };
+                return L.shapeMarker(latlng, style_TrosleyCountryPark_8_1(feature));
+            },
+        ]});
+        bounds_group.addLayer(layer_TrosleyCountryPark_8);
+        map.addLayer(layer_TrosleyCountryPark_8);
+        const url = {"Nominatim OSM": "https://nominatim.openstreetmap.org/search?format=geojson&addressdetails=1&",
+        "France BAN": "https://api-adresse.data.gouv.fr/search/?"}
+        var photonControl = L.control.photon({
+            url: url["Nominatim OSM"],
+            feedbackLabel: '',
+            position: 'topleft',
+            includePosition: true,
+            initial: true,
+            // resultsHandler: myHandler,
+        }).addTo(map);
+        photonControl._container.childNodes[0].style.borderRadius="10px"
+        // Create a variable to store the geoJSON data
+        var x = null;
+        // Create a variable to store the marker
+        var marker = null;
+        // Add an event listener to the Photon control to create a marker from the returned geoJSON data
+        var z = null;
+        photonControl.on('selected', function(e) {
+            console.log(photonControl.search.resultsContainer);
+            if (x != null) {
+                map.removeLayer(obj3.marker);
+                map.removeLayer(x);
+            }
+            obj2.gcd = e.choice;
+            x = L.geoJSON(obj2.gcd).addTo(map);
+            var label = typeof obj2.gcd.properties.label === 'undefined' ? obj2.gcd.properties.display_name : obj2.gcd.properties.label;
+            obj3.marker = L.marker(x.getLayers()[0].getLatLng()).bindPopup(label).addTo(map);
+            map.setView(x.getLayers()[0].getLatLng(), 17);
+            z = typeof e.choice.properties.label === 'undefined'? e.choice.properties.display_name : e.choice.properties.label;
+            console.log(e);
+            e.target.input.value = z;
+        });
+        var search = document.getElementsByClassName("leaflet-photon leaflet-control")[0];
+        search.classList.add("leaflet-control-search")
+        search.style.display = "flex";
+        search.style.backgroundColor="rgba(255,255,255,0.5)" 
+
+        // Create the new button element
+        var button = document.createElement("div");
+        button.id = "gcd-button-control";
+        button.className = "gcd-gl-btn fa fa-search search-button";
+
+        // Insert the button at the beginning of the search control
+        search.insertBefore(button, search.firstChild);
+        last = search.lastChild;
+        last.style.display = "none";
+        button.addEventListener("click", function (e) {
+            if (last.style.display === "none") {
+                last.style.display = "block";
+            } else {
+                last.style.display = "none";
+            }
+        });
+        setBounds();
+        var i = 0;
+        layer_7Oaks_1.eachLayer(function(layer) {
+            var context = {
+                feature: layer.feature,
+                variables: {}
+            };
+            layer.bindTooltip((layer.feature.properties['District'] !== null?String('<div style="color: #323232; font-size: 10pt; font-family: \'Arial\', sans-serif;">' + layer.feature.properties['District']) + '</div>':''), {permanent: true, offset: [-0, -16], className: 'css_7Oaks_1'});
+            labels.push(layer);
+            totalMarkers += 1;
+              layer.added = true;
+              addLabel(layer, i);
+              i++;
+        });
+        var i = 0;
+        layer_dartford_2.eachLayer(function(layer) {
+            var context = {
+                feature: layer.feature,
+                variables: {}
+            };
+            layer.bindTooltip((layer.feature.properties['District'] !== null?String('<div style="color: #323232; font-size: 10pt; font-family: \'Arial\', sans-serif;">' + layer.feature.properties['District']) + '</div>':''), {permanent: true, offset: [-0, -16], className: 'css_dartford_2'});
+            labels.push(layer);
+            totalMarkers += 1;
+              layer.added = true;
+              addLabel(layer, i);
+              i++;
+        });
+        var i = 0;
+        layer_Gravesham_3.eachLayer(function(layer) {
+            var context = {
+                feature: layer.feature,
+                variables: {}
+            };
+            layer.bindTooltip((layer.feature.properties['District'] !== null?String('<div style="color: #323232; font-size: 10pt; font-family: \'Arial\', sans-serif;">' + layer.feature.properties['District']) + '</div>':''), {permanent: true, offset: [-0, -16], className: 'css_Gravesham_3'});
+            labels.push(layer);
+            totalMarkers += 1;
+              layer.added = true;
+              addLabel(layer, i);
+              i++;
+        });
+        var i = 0;
+        layer_Bexley_4.eachLayer(function(layer) {
+            var context = {
+                feature: layer.feature,
+                variables: {}
+            };
+            layer.bindTooltip((layer.feature.properties['Name'] !== null?String('<div style="color: #323232; font-size: 10pt; font-family: \'Arial\', sans-serif;">' + layer.feature.properties['Name']) + '</div>':''), {permanent: true, offset: [-0, -16], className: 'css_Bexley_4'});
+            labels.push(layer);
+            totalMarkers += 1;
+              layer.added = true;
+              addLabel(layer, i);
+              i++;
+        });
+        resetLabels([layer_7Oaks_1,layer_dartford_2,layer_Gravesham_3,layer_Bexley_4]);
+        map.on("zoomend", function(){
+            resetLabels([layer_7Oaks_1,layer_dartford_2,layer_Gravesham_3,layer_Bexley_4]);
+        });
+        map.on("layeradd", function(){
+            resetLabels([layer_7Oaks_1,layer_dartford_2,layer_Gravesham_3,layer_Bexley_4]);
+        });
+        map.on("layerremove", function(){
+            resetLabels([layer_7Oaks_1,layer_dartford_2,layer_Gravesham_3,layer_Bexley_4]);
+        });
+        </script>        
+    </body>
+</html>
